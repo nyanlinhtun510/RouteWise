@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RouteWise Admin</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 32px; color: #1d1d1d; background: #faf7f2; }
+      .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 240px)); gap: 16px; margin: 24px 0; }
+      .card { background: #fff; border: 1px solid #ddd; border-radius: 16px; padding: 18px; }
+      table { width: 100%; border-collapse: collapse; background: #fff; margin-top: 16px; }
+      th, td { text-align: left; padding: 12px; border-bottom: 1px solid #eee; }
+      .muted { color: #666; }
+    </style>
+  </head>
+  <body>
+    <h1>RouteWise Admin</h1>
+    <p class="muted">Signed in as {{ user.name }} ({{ user.email }})</p>
+
+    <section class="stats">
+      <div class="card">
+        <div class="muted">Users</div>
+        <strong>{{ stats.user_count }}</strong>
+      </div>
+      <div class="card">
+        <div class="muted">Saved trips</div>
+        <strong>{{ stats.trip_count }}</strong>
+      </div>
+    </section>
+
+    <h2>Recent users</h2>
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Created</th></tr></thead>
+      <tbody>
+        {% for user_row in stats.recent_users %}
+        <tr><td>{{ user_row.name }}</td><td>{{ user_row.email }}</td><td>{{ user_row.created_at }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Recent trips</h2>
+    <table>
+      <thead><tr><th>Destination</th><th>User</th><th>Saved</th></tr></thead>
+      <tbody>
+        {% for trip_row in stats.recent_trips %}
+        <tr><td>{{ trip_row.destination }}</td><td>{{ trip_row.email }}</td><td>{{ trip_row.saved_at }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </body>
+</html>

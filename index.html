@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RouteWise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <section id="authPage" class="screen active">
+        <div class="auth-layout">
+          <article class="hero-card">
+            <p class="brand-mark">RouteWise</p>
+            <p class="eyebrow">Smart planning for modern trips</p>
+            <h1>Build better trips with RouteWise guiding the way.</h1>
+            <p class="hero-text">
+              RouteWise helps you sign in, manage saved trips from your home page,
+              and create a new trip plan only when you are ready.
+            </p>
+            <div class="hero-badges">
+              <span class="tag">RouteWise planning</span>
+              <span class="tag">Trip history</span>
+              <span class="tag">Weather-aware planning</span>
+              <span class="tag">Interactive map</span>
+            </div>
+          </article>
+
+          <article class="auth-card">
+            <div class="tab-row">
+              <button id="showLoginBtn" class="tab-btn active">Login</button>
+              <button id="showSignupBtn" class="tab-btn">Sign Up</button>
+            </div>
+            <p id="authFeedback" class="form-feedback" aria-live="polite"></p>
+
+            <form id="loginForm" class="auth-form active" novalidate>
+              <h2>Welcome back</h2>
+              <label>
+                Email
+                <input id="loginEmail" type="email" placeholder="alex@example.com" autocomplete="email" required />
+              </label>
+              <label>
+                Password
+                <input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+              </label>
+              <button type="submit" class="primary-btn full-width">Login</button>
+            </form>
+
+            <form id="signupForm" class="auth-form" novalidate>
+              <h2>Create account</h2>
+              <label>
+                Name
+                <input id="signupName" type="text" placeholder="Alex Morgan" autocomplete="name" required />
+              </label>
+              <label>
+                Email
+                <input id="signupEmail" type="email" placeholder="alex@example.com" autocomplete="email" required />
+              </label>
+              <label>
+                Password
+                <input id="signupPassword" type="password" placeholder="Create a password" autocomplete="new-password" required />
+              </label>
+              <button type="submit" class="primary-btn full-width">Sign Up</button>
+            </form>
+
+            <p class="tiny-note">
+              Accounts and saved trips are now handled through the Python backend.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="homePage" class="screen">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">RouteWise Home</p>
+            <h2 id="welcomeTitle">Welcome</h2>
+          </div>
+          <div class="topbar-actions">
+            <button id="newTripBtn" class="primary-btn">Plan New Trip</button>
+            <button id="logoutBtn" class="secondary-btn">Logout</button>
+          </div>
+        </header>
+
+        <section class="panel hero-panel">
+          <div>
+            <p class="section-kicker">Dashboard</p>
+            <h2>Your trips in one place</h2>
+            <p class="hero-text">
+              Open saved plans, review dates and budgets, or start a brand new trip.
+            </p>
+          </div>
+          <div class="summary-strip">
+            <article>
+              <p class="stat-label">Saved trips</p>
+              <h3 id="savedTripCount">0</h3>
+            </article>
+            <article>
+              <p class="stat-label">Last destination</p>
+              <h3 id="lastDestination">None yet</h3>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading compact">
+            <div>
+              <p class="section-kicker">Planned Trips</p>
+              <h2>Open an existing itinerary</h2>
+            </div>
+          </div>
+          <div id="savedTripsList" class="saved-trips empty-state">
+            No saved trips yet.
+          </div>
+        </section>
+      </section>
+
+      <section id="plannerPage" class="screen">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">RouteWise Trip Builder</p>
+            <h2>Create your plan</h2>
+          </div>
+          <div class="topbar-actions">
+            <button id="backHomeBtn" class="secondary-btn">Back Home</button>
+            <button id="generateBtn" class="primary-btn">Generate Plan</button>
+          </div>
+        </header>
+
+        <section class="panel">
+          <div class="panel-heading compact">
+            <div>
+              <p class="section-kicker">Trip Details</p>
+              <h2>Tell us where, when, and how much</h2>
+            </div>
+          </div>
+          <p id="plannerFeedback" class="form-feedback" aria-live="polite"></p>
+
+          <div class="form-grid">
+            <label>
+              Destination
+              <input id="destinationInput" type="text" placeholder="Paris" required />
+            </label>
+            <label>
+              Start date
+              <input id="startDateInput" type="date" required />
+            </label>
+            <label>
+              End date
+              <input id="endDateInput" type="date" required />
+            </label>
+            <label>
+              Total budget
+              <input id="budgetInput" type="number" min="1" step="50" value="1200" required />
+            </label>
+            <label>
+              Currency
+              <select id="currencySelect">
+                <option value="GBP">GBP</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="JPY">JPY</option>
+              </select>
+            </label>
+          </div>
+          <p class="tiny-note">Enter any city name. The planner will try to load the real city and nearby places.</p>
+
+          <div class="preferences-grid">
+            <div class="pref-card">
+              <label for="foodRange">Food <span id="foodRangeValue" class="slider-value">4</span></label>
+              <input id="foodRange" type="range" min="1" max="5" value="4" />
+            </div>
+            <div class="pref-card">
+              <label for="cultureRange">Culture <span id="cultureRangeValue" class="slider-value">5</span></label>
+              <input id="cultureRange" type="range" min="1" max="5" value="5" />
+            </div>
+            <div class="pref-card">
+              <label for="natureRange">Nature <span id="natureRangeValue" class="slider-value">3</span></label>
+              <input id="natureRange" type="range" min="1" max="5" value="3" />
+            </div>
+            <div class="pref-card">
+              <label for="nightlifeRange">Nightlife <span id="nightlifeRangeValue" class="slider-value">2</span></label>
+              <input id="nightlifeRange" type="range" min="1" max="5" value="2" />
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="tripPage" class="screen">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">RouteWise Trip Plan</p>
+            <h2 id="tripPageTitle">Your itinerary</h2>
+          </div>
+          <div class="topbar-actions">
+            <button id="tripHomeBtn" class="secondary-btn">Home</button>
+            <button id="saveTripBtn" class="primary-btn">Save Trip</button>
+            <button id="exportBtn" class="secondary-btn">Export PDF</button>
+          </div>
+        </header>
+
+        <section class="panel summary-strip">
+          <article>
+            <p class="stat-label">Destination</p>
+            <h3 id="tripDestination">Not set</h3>
+          </article>
+          <article>
+            <p class="stat-label">Trip length</p>
+            <h3 id="tripLength">0 days</h3>
+          </article>
+          <article>
+            <p class="stat-label">Forecast trend</p>
+            <h3 id="weatherSummary">Waiting for a trip</h3>
+          </article>
+          <article>
+            <p class="stat-label">Estimated total</p>
+            <h3 id="budgetTotal">GBP 0</h3>
+          </article>
+        </section>
+        <p id="tripStatus" class="form-feedback" aria-live="polite"></p>
+        <dialog id="dayPickerDialog" class="day-picker-dialog">
+          <form id="dayPickerForm" class="day-picker-form" method="dialog">
+            <h3>Add To Itinerary</h3>
+            <p id="dayPickerPrompt" class="weather-subtext">Choose the day you want to add this activity to.</p>
+            <label>
+              Day
+              <select id="dayPickerSelect"></select>
+            </label>
+            <div class="day-picker-actions">
+              <button id="dayPickerCancelBtn" type="button" class="secondary-btn">Cancel</button>
+              <button type="submit" class="primary-btn">Add To Day</button>
+            </div>
+          </form>
+        </dialog>
+
+        <section class="panel two-column">
+          <div>
+            <div class="panel-heading compact">
+              <div>
+                <p class="section-kicker">AI Suggestions</p>
+                <h2>Ranked recommendations</h2>
+              </div>
+            </div>
+            <div id="recommendationsList" class="card-list empty-state">
+              Generate a trip plan to see tailored activities.
+            </div>
+          </div>
+          <div>
+            <div class="panel-heading compact">
+              <div>
+                <p class="section-kicker">7-Day Forecast</p>
+                <h2>Weather-aware planning</h2>
+              </div>
+            </div>
+            <div id="weatherList" class="weather-grid empty-state">
+              Weather cards will appear here.
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading compact">
+            <div>
+              <p class="section-kicker">Interactive Map</p>
+              <h2>Stops, routes, and travel time</h2>
+            </div>
+          </div>
+          <div id="map"></div>
+          <p id="routeSummary" class="route-summary">
+            Add places to the itinerary to see route estimates.
+          </p>
+        </section>
+
+        <section class="panel two-column">
+          <div>
+            <div class="panel-heading compact">
+              <div>
+                <p class="section-kicker">Itinerary</p>
+                <h2>Organize your days</h2>
+              </div>
+            </div>
+            <div id="itineraryList" class="itinerary-list empty-state">
+              Your generated itinerary will appear here.
+            </div>
+          </div>
+
+          <div>
+            <div class="panel-heading compact">
+              <div>
+                <p class="section-kicker">Budget Planner</p>
+                <h2>Cost breakdown</h2>
+              </div>
+            </div>
+            <div id="budgetBreakdown" class="budget-breakdown empty-state">
+              Create a trip to calculate estimated costs.
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

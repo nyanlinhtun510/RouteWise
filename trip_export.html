@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ trip.destination }} Itinerary | RouteWise</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 32px; color: #1a1a1a; }
+      h1, h2, h3 { margin-bottom: 8px; }
+      .meta, .small { color: #555; }
+      .grid { display: grid; gap: 16px; }
+      .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+      .card { border: 1px solid #ddd; border-radius: 16px; padding: 16px; break-inside: avoid; }
+      .items { display: grid; gap: 10px; }
+      .item { border-top: 1px solid #eee; padding-top: 10px; }
+      @media print { body { margin: 18px; } }
+    </style>
+  </head>
+  <body>
+    <h1>{{ trip.destination }} trip plan by RouteWise</h1>
+    <p class="meta">{{ trip.startDate }} to {{ trip.endDate }} | Generated {{ generated_at }}</p>
+
+    <section class="summary">
+      <div class="card"><div class="small">Destination</div><strong>{{ trip.destination }}, {{ trip.country }}</strong></div>
+      <div class="card"><div class="small">Trip length</div><strong>{{ trip.itinerary|length }} days</strong></div>
+      <div class="card"><div class="small">Currency</div><strong>{{ trip.currency }}</strong></div>
+      <div class="card"><div class="small">Estimated total</div><strong>{{ "%.2f"|format(trip.budgetBreakdown.total) }}</strong></div>
+    </section>
+
+    <section class="grid">
+      {% for day in trip["itinerary"] %}
+      <article class="card">
+        <h2>Day {{ day["dayNumber"] }}</h2>
+        <div class="items">
+          {% if day["items"] %}
+            {% for item in day["items"] %}
+            <div class="item">
+              <strong>{{ item["name"] }}</strong>
+              <div class="small">{{ item["startTime"] }} - {{ item["endTime"] }} | {{ item["type"].replace("_", " ").title() }} | {{ trip["currency"] }} {{ "%.2f"|format(item["cost"]) }}</div>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="small">No activities planned yet.</div>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+  </body>
+</html>
